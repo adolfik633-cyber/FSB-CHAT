@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оперативный чат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', 'Times New Roman', serif;
+        }
+        
+        body {
+            background: #0a0e14;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #c0c0c0;
+        }
+        
+        .app {
+            width: 100%;
+            max-width: 1100px;
+            height: 95vh;
+            background: #0d1117;
+            border: 2px solid #2a3a4a;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        .header {
+            background: #1a2332;
+            border-bottom: 1px solid #3a4a5a;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .emblem {
+            width: 40px;
+            height: 40px;
+            background: #c0a040;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0a0e14;
+            border: 2px solid #8a7030;
+            font-size: 14px;
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #c0a040;
+            text-transform: uppercase;
+        }
+        
+        .user-bar {
+            background: #1e2a35;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3a4a;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #2a3a4a;
+            border: 1px solid #c0a040;
+            object-fit: cover;
+        }
+        
+        .callsign {
+            color: #c0a040;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .rank {
+            font-size: 11px;
+            color: #8a9aaa;
+        }
+        
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background: #111822;
+            border-right: 1px solid #2a3a4a;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background: #1a2635;
+            border: 1px solid #2a3a4a;
+            color: #c0c0c0;
+            padding: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+            border-radius: 2px;
+        }
+        
+        .nav-btn:hover, .nav-btn.active {
+            background: #2a3a4a;
+            border-color: #c0a040;
+            color: #e0d0a0;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0d141c;
+            min-height: 0;
+        }
+
+        #viewChat, #viewPrivate {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 80%;
+            align-self: flex-start;
+        }
+        
+        .message.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .msg-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid #4a5a6a;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        
+        .msg-content {
+            background: #1a2635;
+            border: 1px solid #2a3a4a;
+            padding: 8px 12px;
+            border-radius: 3px;
+        }
+        
+        .own .msg-content {
+            background: #1e2d3d;
+            border-color: #c0a040;
+        }
+        
+        .msg-sender {
+            font-size: 11px;
+            color: #c0a040;
+            font-weight: bold;
+            margin-bottom: 3px;
+            cursor: pointer;
+        }
+        
+        .msg-rank {
+            font-size: 10px;
+            color: #8a9aaa;
+            font-weight: normal;
+        }
+        
+        .msg-text {
+            font-size: 14px;
+            color: #d0d0d0;
+        }
+        
+        .msg-time {
+            font-size: 10px;
+            color: #5a6a7a;
+            margin-top: 4px;
+        }
+        
+        .input-area {
+            padding: 15px;
+            background: #121a24;
+            border-top: 1px solid #2a3a4a;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-area input {
+            flex: 1;
+            background: #0d141c;
+            border: 1px solid #2a3a4a;
+            color: #d0d0d0;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 2px;
+            outline: none;
+        }
+        
+        .input-area button {
+            background: #1a2635;
+            border: 1px solid #c0a040;
+            color: #c0a040;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 2px;
+        }
+        
+        .input-area button:hover {
+            background: #c0a040;
+            color: #0a0e14;
+        }
+        
+        .profile-panel, .admin-panel, .invite-panel {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+        
+        .panel-title {
+            color: #c0a040;
+            font-size: 16px;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #2a3a4a;
+            padding-bottom: 10px;
+        }
+        
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .field label {
+            font-size: 12px;
+            color: #8a9aaa;
+            text-transform: uppercase;
+        }
+        
+        .field input, .field textarea, .field select {
+            background: #0d141c;
+            border: 1px solid #2a3a4a;
+            color: #d0d0d0;
+            padding: 8px 12px;
+            border-radius: 2px;
+            outline: none;
+        }
+        
+        .btn {
+            background: #1a2635;
+            border: 1px solid #c0a040;
+            color: #c0a040;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 2px;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: #c0a040;
+            color: #0a0e14;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            height: 100%;
+            padding: 40px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 350px;
+        }
+        
+        .error {
+            color: #c04040;
+            font-size: 13px;
+        }
+        
+        .success {
+            color: #40c040;
+            font-size: 13px;
+        }
+        
+        .debug-info {
+            background: #1a1a1a;
+            border: 1px solid #ffd700;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #ffd700;
+            max-height: 100px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .private-chat-select {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            background: #121a24;
+            border-bottom: 1px solid #2a3a4a;
+        }
+        
+        .private-chat-select select {
+            background: #0d141c;
+            border: 1px solid #2a3a4a;
+            color: #d0d0d0;
+            padding: 5px 10px;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: #0d1117;
+            border: 2px solid #c0a040;
+            padding: 30px;
+            border-radius: 4px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-close {
+            cursor: pointer;
+            color: #c0a040;
+            font-size: 24px;
+            background: none;
+            border: none;
+            float: right;
+        }
+        
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #c0a040;
+            object-fit: cover;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: #40c040;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .medal {
+            display: inline-block;
+            background: linear-gradient(135deg, #c0a040, #ffd700);
+            color: #0a0e14;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 2px;
+        }
+        
+        .invite-code-big {
+            font-size: 24px;
+            letter-spacing: 3px;
+            color: #ffd700;
+            text-align: center;
+            padding: 15px;
+            background: #0a0e14;
+            border: 2px dashed #c0a040;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .user-card {
+            background: #1a2635;
+            border: 1px solid #2a3a4a;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 2px;
+            margin-bottom: 5px;
+        }
+
+        .debug-panel {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.9);
+            border: 1px solid #ffd700;
+            padding: 10px;
+            font-size: 11px;
+            color: #ffd700;
+            max-width: 300px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- ЭКРАН ВХОДА -->
+        <div id="loginScreen" class="login-screen">
+            <div class="emblem" style="width:60px;height:60px;font-size:20px;">ФСБ</div>
+            <div class="title" style="font-size:20px;">Оперативный чат</div>
+            
+            <!-- Отладочная информация -->
+            <div class="debug-info" id="debugInfo">
+                <div><strong>Отладка:</strong></div>
+                <div id="debugCodes">Коды: загрузка...</div>
+                <div id="debugUsers">Пользователи: загрузка...</div>
+            </div>
+            
+            <div class="login-form">
+                <div class="field">
+                    <label>Логин</label>
+                    <input type="text" id="loginInput" placeholder="Придумайте логин">
+                </div>
+                <div class="field">
+                    <label>Пароль</label>
+                    <input type="password" id="passInput" placeholder="Придумайте пароль">
+                </div>
+                <div class="field">
+                    <label>🔑 Код приглашения (для новых пользователей)</label>
+                    <input type="text" id="inviteInput" placeholder="Введите код от админа">
+                </div>
+                <div class="error" id="loginError"></div>
+                <button class="btn" onclick="login()" style="font-size:16px;padding:12px;">ВОЙТИ</button>
+                
+                <div style="color:#8a9aaa;font-size:11px;margin-top:10px;text-align:center;">
+                    Админ входит БЕЗ кода приглашения<br>
+                    Новые пользователи - с кодом
+                </div>
+                
+                <button class="btn" style="font-size:11px;padding:5px;background:#2a2a2a;border-color:#666;" onclick="toggleDebug()">
+                    🔍 Показать отладку
+                </button>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+        <div id="mainInterface" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+            <div class="header">
+                <div class="emblem">ФСБ</div>
+                <div class="title">Оперативный чат</div>
+            </div>
+            <div class="user-bar">
+                <div class="user-info" onclick="viewProfile(currentUser.login)">
+                    <img class="user-avatar" id="currentUserAvatar">
+                    <div>
+                        <span class="callsign" id="currentUserCallsign"></span>
+                        <span class="rank" id="currentUserRank"></span>
+                    </div>
+                </div>
+                <button class="btn" onclick="logout()" style="padding:5px 15px;">ВЫХОД</button>
+            </div>
+            <div class="main-layout">
+                <div class="sidebar">
+                    <button class="nav-btn active" onclick="switchView('chat')">💬 Общий чат</button>
+                    <button class="nav-btn" onclick="switchView('private')">🔒 Личные</button>
+                    <button class="nav-btn" onclick="switchView('profile')">👤 Профиль</button>
+                    <button class="nav-btn" onclick="switchView('users')">👥 Сотрудники</button>
+                    <button class="nav-btn admin-only hidden" onclick="switchView('admin')">⚙️ Админ</button>
+                    <button class="nav-btn admin-only hidden" onclick="switchView('invite')">📨 Коды</button>
+                </div>
+                <div class="chat-area">
+                    <!-- Общий чат -->
+                    <div id="viewChat">
+                        <div class="messages" id="generalMessages"></div>
+                        <div class="input-area">
+                            <input type="text" id="generalInput" placeholder="Сообщение...">
+                            <button onclick="sendGeneralMessage()">ОТПРАВИТЬ</button>
+                        </div>
+                    </div>
+                    <!-- Личные сообщения -->
+                    <div id="viewPrivate" class="hidden">
+                        <div class="private-chat-select">
+                            <span>Кому:</span>
+                            <select id="privateUserSelect" onchange="loadPrivateMessages()">
+                                <option value="">-- Выберите --</option>
+                            </select>
+                        </div>
+                        <div class="messages" id="privateMessages"></div>
+                        <div class="input-area">
+                            <input type="text" id="privateInput" placeholder="Личное сообщение...">
+                            <button onclick="sendPrivateMessage()">ОТПРАВИТЬ</button>
+                        </div>
+                    </div>
+                    <!-- Профиль -->
+                    <div id="viewProfile" class="hidden profile-panel">
+                        <div class="panel-title">Мой профиль</div>
+                        <div class="field">
+                            <label>Аватар (URL)</label>
+                            <input type="text" id="avatarUrl" placeholder="https://...">
+                        </div>
+                        <div class="field">
+                            <label>Позывной</label>
+                            <input type="text" id="callsignInput">
+                        </div>
+                        <div class="field">
+                            <label>Звание</label>
+                            <input type="text" id="rankDisplay" disabled>
+                        </div>
+                        <div class="field">
+                            <label>О себе</label>
+                            <textarea id="aboutInput" rows="3"></textarea>
+                        </div>
+                        <button class="btn" onclick="saveProfile()">СОХРАНИТЬ</button>
+                        <div class="success" id="profileSuccess"></div>
+                        <div class="panel-title" style="margin-top:20px;">🏅 Медали</div>
+                        <div id="myMedalsList"></div>
+                    </div>
+                    <!-- Сотрудники -->
+                    <div id="viewUsers" class="hidden profile-panel">
+                        <div class="panel-title">Сотрудники</div>
+                        <div id="allUsersList"></div>
+                    </div>
+                    <!-- Админ-панель -->
+                    <div id="viewAdmin" class="hidden admin-panel">
+                        <div class="panel-title">Выдать медаль</div>
+                        <div class="field">
+                            <label>Кому</label>
+                            <select id="medalUserSelect"><option value="">-- Выберите --</option></select>
+                        </div>
+                        <div class="field">
+                            <label>Название медали</label>
+                            <input type="text" id="medalName" placeholder="За отвагу">
+                        </div>
+                        <div class="field">
+                            <label>Описание</label>
+                            <input type="text" id="medalReason" placeholder="За что">
+                        </div>
+                        <button class="btn" onclick="awardMedal()">ВЫДАТЬ</button>
+                        <div class="success" id="medalSuccess"></div>
+                        <hr style="border-color:#2a3a4a;margin:15px 0;">
+                        <div class="panel-title">Просмотр переписок</div>
+                        <select id="adminMonitorSelect" onchange="loadAdminMonitor()">
+                            <option value="">-- Выберите --</option>
+                        </select>
+                        <div class="messages" id="adminMonitorMessages" style="max-height:300px;"></div>
+                        <hr style="border-color:#2a3a4a;margin:15px 0;">
+                        <div class="panel-title">Пользователи</div>
+                        <div id="adminUserList"></div>
+                    </div>
+                    <!-- Приглашения -->
+                    <div id="viewInvite" class="hidden invite-panel">
+                        <div class="panel-title">📨 Коды приглашений</div>
+                        <div style="background:#1a2635;padding:15px;border-radius:4px;margin-bottom:15px;">
+                            <strong>📋 Как пригласить:</strong><br>
+                            1. Нажмите "Создать код"<br>
+                            2. Скопируйте код<br>
+                            3. Отправьте код человеку<br>
+                            4. Человек вводит код при входе
+                        </div>
+                        <div class="field">
+                            <label>Последний созданный код:</label>
+                            <div class="invite-code-big" id="inviteCodeDisplay">Нет кодов</div>
+                        </div>
+                        <button class="btn" onclick="generateInvite()" style="font-size:16px;padding:12px;">
+                            🎫 СОЗДАТЬ НОВЫЙ КОД
+                        </button>
+                        <div style="margin-top:20px;">
+                            <div style="color:#c0a040;margin-bottom:10px;">📋 Все активные коды:</div>
+                            <div id="activeInvitesList" style="font-size:13px;"></div>
+                        </div>
+                        <div class="debug-info" id="inviteDebug" style="display:block;margin-top:15px;">
+                            <div>Отладка кодов:</div>
+                            <div id="inviteDebugInfo"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProfileModal()">✕</button>
+            <div class="panel-title">Профиль сотрудника</div>
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+
+    <script>
+        // Все запросы идут на тот же адрес, откуда открыт сайт
+        const API = '';
+
+        async function apiGet(url) {
+            const r = await fetch(API + url);
+            return r.json();
+        }
+        async function apiPost(url, body) {
+            const r = await fetch(API + url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            return r.json();
+        }
+
+        let currentUser = null;
+        let currentView = 'chat';
+        let usersCache = {};
+        let onlineCache = {};
+        let pollTimer = null;
+
+        // ========== УТИЛИТЫ ==========
+        function avatar(url) {
+            return url || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#2a3a4a" width="100" height="100"/><text fill="#c0a040" x="50" y="55" text-anchor="middle" font-size="40">👤</text></svg>');
+        }
+
+        function timeFormat(iso) {
+            return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function isOnline(login) {
+            return !!onlineCache[login];
+        }
+
+        function medalsHTML(medals) {
+            if (!medals || medals.length === 0) return '<span style="color:#8a9aaa;">Нет медалей</span>';
+            return medals.map(m => `<span class="medal">🏅 ${m.name}</span>`).join(' ');
+        }
+
+        async function refreshUsers() {
+            const list = await apiGet('/users');
+            usersCache = {};
+            list.forEach(u => usersCache[u.login] = u);
+        }
+
+        async function refreshOnline() {
+            onlineCache = await apiGet('/online');
+        }
+
+        function toggleDebug() {
+            const debugEl = document.getElementById('debugInfo');
+            debugEl.style.display = debugEl.style.display === 'none' ? 'block' : 'none';
+            if (debugEl.style.display === 'block') {
+                refreshUsers().then(() => {
+                    document.getElementById('debugUsers').textContent = 'Пользователи: ' + Object.keys(usersCache).join(', ');
+                    document.getElementById('debugCodes').textContent = 'Коды приглашений видит только админ, в разделе "Коды"';
+                });
+            }
+        }
+
+        // ========== ВХОД / РЕГИСТРАЦИЯ ==========
+        async function login() {
+            const loginVal = document.getElementById('loginInput').value.trim();
+            const pass = document.getElementById('passInput').value.trim();
+            const code = document.getElementById('inviteInput').value.trim();
+            const errorEl = document.getElementById('loginError');
+            errorEl.textContent = '';
+
+            if (!loginVal || !pass) {
+                errorEl.textContent = 'Введите логин и пароль';
+                return;
+            }
+
+            await refreshUsers();
+
+            if (usersCache[loginVal]) {
+                const res = await apiPost('/login', { login: loginVal, password: pass });
+                if (res.error) { errorEl.textContent = res.error; return; }
+                currentUser = res.user;
+                enterChat();
+                return;
+            }
+
+            if (!code) {
+                errorEl.textContent = 'Нужен код приглашения! Получите его у администратора.';
+                return;
+            }
+
+            const res = await apiPost('/register', { login: loginVal, password: pass, inviteCode: code });
+            if (res.error) { errorEl.textContent = res.error; return; }
+            currentUser = res.user;
+            enterChat();
+        }
+
+        function enterChat() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainInterface').classList.remove('hidden');
+            document.getElementById('mainInterface').style.display = 'flex';
+
+            updateUI();
+            switchView('chat');
+
+            if (currentUser.isAdmin) {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            }
+
+            apiPost('/online', { login: currentUser.login });
+
+            pollTimer = setInterval(async () => {
+                if (!currentUser) return;
+                apiPost('/online', { login: currentUser.login });
+                await refreshOnline();
+                if (currentView === 'chat') loadMessages();
+                if (currentView === 'private') loadPrivateMessages();
+                if (currentView === 'users') loadUsers();
+            }, 3000);
+        }
+
+        function logout() {
+            currentUser = null;
+            if (pollTimer) clearInterval(pollTimer);
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainInterface').classList.add('hidden');
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+        }
+
+        // ========== ИНТЕРФЕЙС ==========
+        function updateUI() {
+            if (!currentUser) return;
+            document.getElementById('currentUserAvatar').src = avatar(currentUser.avatar);
+            document.getElementById('currentUserCallsign').textContent = currentUser.callsign;
+            document.getElementById('currentUserRank').textContent = currentUser.rank;
+            document.getElementById('callsignInput').value = currentUser.callsign || '';
+            document.getElementById('rankDisplay').value = currentUser.rank || '';
+            document.getElementById('aboutInput').value = currentUser.about || '';
+            document.getElementById('avatarUrl').value = currentUser.avatar || '';
+
+            const medalsEl = document.getElementById('myMedalsList');
+            if (medalsEl) medalsEl.innerHTML = medalsHTML(currentUser.medals);
+        }
+
+        function switchView(view) {
+            currentView = view;
+            ['viewChat', 'viewPrivate', 'viewProfile', 'viewUsers', 'viewAdmin', 'viewInvite'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const map = { chat: 'viewChat', private: 'viewPrivate', profile: 'viewProfile', users: 'viewUsers', admin: 'viewAdmin', invite: 'viewInvite' };
+            const target = document.getElementById(map[view]);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const btns = document.querySelectorAll('.nav-btn');
+            const idx = { chat: 0, private: 1, profile: 2, users: 3, admin: 4, invite: 5 };
+            if (btns[idx[view]]) btns[idx[view]].classList.add('active');
+
+            if (view === 'chat') loadMessages();
+            if (view === 'private') { updatePrivateList(); loadPrivateMessages(); }
+            if (view === 'profile') updateUI();
+            if (view === 'users') loadUsers();
+            if (view === 'admin') { loadAdminPanel(); updateMedalList(); }
+            if (view === 'invite') updateInvitePanel();
+        }
+
+        // ========== ЧАТ ==========
+        async function sendGeneralMessage() {
+            const input = document.getElementById('generalInput');
+            const text = input.value.trim();
+            if (!text || !currentUser) return;
+
+            input.value = '';
+            await apiPost('/messages', {
+                from: currentUser.login,
+                callsign: currentUser.callsign,
+                rank: currentUser.rank,
+                avatar: currentUser.avatar,
+                text
+            });
+            loadMessages();
+        }
+
+        async function loadMessages() {
+            const container = document.getElementById('generalMessages');
+            if (!container) return;
+            const messages = await apiGet('/messages');
+
+            container.innerHTML = messages.map(m => {
+                const own = currentUser && m.from === currentUser.login;
+                return `<div class="message ${own ? 'own' : ''}">
+                    <img class="msg-avatar" src="${avatar(m.avatar)}" onclick="viewProfile('${m.from}')">
+                    <div class="msg-content">
+                        <div class="msg-sender" onclick="viewProfile('${m.from}')">${m.callsign} <span class="msg-rank">${m.rank}</span></div>
+                        <div class="msg-text">${m.text}</div>
+                        <div class="msg-time">${timeFormat(m.time)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ========== ЛИЧНЫЕ СООБЩЕНИЯ ==========
+        async function updatePrivateList() {
+            await refreshUsers();
+            await refreshOnline();
+            const select = document.getElementById('privateUserSelect');
+            const adminSelect = document.getElementById('adminMonitorSelect');
+            const prevValue = select.value;
+
+            let opts = '<option value="">-- Выберите --</option>';
+            const users = Object.keys(usersCache).filter(u => u !== currentUser?.login);
+            users.forEach(u => {
+                const user = usersCache[u];
+                opts += `<option value="${u}">${isOnline(u) ? '🟢' : '⚫'} ${user.callsign} (${user.rank})</option>`;
+            });
+            select.innerHTML = opts;
+            select.value = prevValue;
+            if (adminSelect) adminSelect.innerHTML = '<option value="">-- Выберите --</option>' + users.map(u => `<option value="${u}">${usersCache[u].callsign}</option>`).join('');
+        }
+
+        async function sendPrivateMessage() {
+            const target = document.getElementById('privateUserSelect').value;
+            const input = document.getElementById('privateInput');
+            const text = input.value.trim();
+            if (!target || !text || !currentUser) return;
+
+            input.value = '';
+            await apiPost('/private', {
+                from: currentUser.login,
+                to: target,
+                callsign: currentUser.callsign,
+                rank: currentUser.rank,
+                avatar: currentUser.avatar,
+                text
+            });
+            loadPrivateMessages();
+        }
+
+        async function loadPrivateMessages() {
+            const target = document.getElementById('privateUserSelect').value;
+            const container = document.getElementById('privateMessages');
+
+            if (!target || !currentUser) {
+                container.innerHTML = '<div style="color:#8a9aaa;text-align:center;padding:20px;">Выберите собеседника</div>';
+                return;
+            }
+
+            const msgs = await apiGet(`/private/${currentUser.login}/${target}`);
+
+            container.innerHTML = msgs.map(m => {
+                const own = m.from === currentUser.login;
+                return `<div class="message ${own ? 'own' : ''}">
+                    <img class="msg-avatar" src="${avatar(m.avatar)}" onclick="viewProfile('${m.from}')">
+                    <div class="msg-content">
+                        <div class="msg-sender" onclick="viewProfile('${m.from}')">${m.callsign} <span class="msg-rank">${m.rank}</span></div>
+                        <div class="msg-text">${m.text}</div>
+                        <div class="msg-time">${timeFormat(m.time)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ========== ПРОФИЛЬ ==========
+        async function saveProfile() {
+            if (!currentUser) return;
+            const callsign = document.getElementById('callsignInput').value.trim() || currentUser.login;
+            const avatarUrl = document.getElementById('avatarUrl').value.trim();
+            const about = document.getElementById('aboutInput').value.trim();
+
+            const res = await apiPost('/profile', { login: currentUser.login, callsign, avatar: avatarUrl, about });
+            if (res.user) currentUser = res.user;
+            updateUI();
+            document.getElementById('profileSuccess').textContent = 'Сохранено!';
+            setTimeout(() => document.getElementById('profileSuccess').textContent = '', 2000);
+        }
+
+        async function viewProfile(login) {
+            await refreshUsers();
+            await refreshOnline();
+            const user = usersCache[login];
+            if (!user) return;
+
+            document.getElementById('profileModalContent').innerHTML = `
+                <img class="profile-avatar-large" src="${avatar(user.avatar)}">
+                <div style="text-align:center;margin-top:15px;">
+                    <div style="color:#c0a040;font-size:20px;font-weight:bold;">
+                        ${isOnline(login) ? '<span class="online-indicator"></span>' : ''}
+                        ${user.callsign} ${user.isAdmin ? '<span style="color:#ffd700;">✓</span>' : ''}
+                    </div>
+                    <div style="color:#8a9aaa;">${user.rank}</div>
+                    <div style="font-size:12px;color:#8a9aaa;">${user.about || ''}</div>
+                    <div style="margin-top:10px;">${medalsHTML(user.medals)}</div>
+                    ${currentUser && currentUser.login !== login ? `<button class="btn" style="margin-top:10px;" onclick="closeProfileModal();switchView('private');document.getElementById('privateUserSelect').value='${login}';loadPrivateMessages();">💬 Написать</button>` : ''}
+                </div>
+            `;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        // ========== МЕДАЛИ ==========
+        async function updateMedalList() {
+            await refreshUsers();
+            const select = document.getElementById('medalUserSelect');
+            select.innerHTML = '<option value="">-- Выберите --</option>' +
+                Object.keys(usersCache).map(login => {
+                    const u = usersCache[login];
+                    return `<option value="${login}">${u.callsign} (${u.rank})</option>`;
+                }).join('');
+        }
+
+        async function awardMedal() {
+            const login = document.getElementById('medalUserSelect').value;
+            const name = document.getElementById('medalName').value.trim();
+            const reason = document.getElementById('medalReason').value.trim();
+
+            if (!login || !name) {
+                document.getElementById('medalSuccess').textContent = 'Выберите сотрудника и введите название';
+                return;
+            }
+
+            const res = await apiPost('/medal', { adminLogin: currentUser.login, targetLogin: login, name, reason });
+            if (res.error) {
+                document.getElementById('medalSuccess').textContent = res.error;
+                return;
+            }
+
+            document.getElementById('medalName').value = '';
+            document.getElementById('medalReason').value = '';
+            document.getElementById('medalSuccess').textContent = 'Медаль выдана!';
+            setTimeout(() => document.getElementById('medalSuccess').textContent = '', 2000);
+            updateUI();
+        }
+
+        // ========== ПОЛЬЗОВАТЕЛИ ==========
+        async function loadUsers() {
+            await refreshUsers();
+            await refreshOnline();
+            const container = document.getElementById('allUsersList');
+            container.innerHTML = Object.values(usersCache).map(u => `
+                <div class="user-card" onclick="viewProfile('${u.login}')" style="cursor:pointer;">
+                    <img class="msg-avatar" src="${avatar(u.avatar)}">
+                    <div style="flex:1;">
+                        <div style="color:#c0a040;font-weight:bold;">
+                            ${isOnline(u.login) ? '<span class="online-indicator"></span>' : ''}
+                            ${u.callsign} ${u.isAdmin ? '<span style="color:#ffd700;">✓</span>' : ''}
+                        </div>
+                        <div style="font-size:12px;color:#8a9aaa;">${u.rank} | 🏅 ${u.medals ? u.medals.length : 0}</div>
+                    </div>
+                    ${currentUser && currentUser.login !== u.login ? '<button class="btn" style="padding:5px 10px;" onclick="event.stopPropagation();switchView(\'private\');document.getElementById(\'privateUserSelect\').value=\'' + u.login + '\';loadPrivateMessages();">💬</button>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // ========== АДМИН-ПАНЕЛЬ ==========
+        async function loadAdminPanel() {
+            await refreshUsers();
+            const container = document.getElementById('adminUserList');
+            container.innerHTML = Object.entries(usersCache).map(([login, u]) => `
+                <div class="user-card">
+                    <img class="msg-avatar" src="${avatar(u.avatar)}" onclick="viewProfile('${login}')" style="cursor:pointer;">
+                    <div style="flex:1;">
+                        <div style="color:#c0a040;font-weight:bold;">${u.callsign} ${u.isAdmin ? '<span style="color:#ffd700;">✓</span>' : ''}</div>
+                        <div style="font-size:12px;">Логин: ${login} | ${u.rank}</div>
+                    </div>
+                    <select onchange="changeRank('${login}', this.value)" style="background:#0d141c;border:1px solid #2a3a4a;color:#d0d0d0;padding:5px;">
+                        <option value="">Звание</option>
+                        <option value="Рядовой">Рядовой</option>
+                        <option value="Сержант">Сержант</option>
+                        <option value="Лейтенант">Лейтенант</option>
+                        <option value="Капитан">Капитан</option>
+                        <option value="Майор">Майор</option>
+                        <option value="Подполковник">Подполковник</option>
+                        <option value="Полковник">Полковник</option>
+                        <option value="Генерал-майор">Генерал-майор</option>
+                        <option value="Генерал-полковник">Генерал-полковник</option>
+                    </select>
+                </div>
+            `).join('');
+            updatePrivateList();
+        }
+
+        async function changeRank(login, rank) {
+            if (!rank) return;
+            const res = await apiPost('/rank', { adminLogin: currentUser.login, targetLogin: login, rank });
+            if (res.error) return;
+            if (currentUser.login === login) currentUser.rank = rank;
+            loadAdminPanel();
+            updateUI();
+        }
+
+        async function loadAdminMonitor() {
+            const target = document.getElementById('adminMonitorSelect').value;
+            const container = document.getElementById('adminMonitorMessages');
+            if (!target) { container.innerHTML = ''; return; }
+
+            const msgs = await apiGet(`/private-all/${target}`);
+
+            container.innerHTML = msgs.map(m => `<div style="background:#1a2635;padding:8px;margin:5px 0;">
+                    <span style="color:#c0a040;">${m.callsign}</span> → ${m.other}: ${m.text}
+                </div>`).join('');
+        }
+
+        // ========== ПРИГЛАШЕНИЯ ==========
+        async function generateInvite() {
+            const res = await apiPost('/invite', { adminLogin: currentUser.login });
+            if (res.error) return;
+            updateInvitePanel();
+        }
+
+        async function updateInvitePanel() {
+            const codes = await apiGet(`/invites?adminLogin=${encodeURIComponent(currentUser.login)}`);
+            if (codes.error) return;
+
+            const lastCode = codes.length > 0 ? codes[codes.length - 1] : 'Нет кодов';
+            document.getElementById('inviteCodeDisplay').textContent = lastCode;
+
+            const list = document.getElementById('activeInvitesList');
+            if (codes.length === 0) {
+                list.innerHTML = '<span style="color:#8a9aaa;">Нет активных кодов</span>';
+            } else {
+                list.innerHTML = codes.map(c => `<div style="color:#ffd700;margin:5px 0;">🔑 ${c}</div>`).join('');
+            }
+        }
+
+        // ========== ОБРАБОТЧИКИ ==========
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                if (!document.getElementById('loginScreen').classList.contains('hidden')) {
+                    login();
+                } else if (currentUser) {
+                    if (currentView === 'chat') sendGeneralMessage();
+                    if (currentView === 'private') sendPrivateMessage();
+                }
+            }
+        });
+
+        document.getElementById('profileModal').addEventListener('click', function (e) {
+            if (e.target === this) closeProfileModal();
+        });
+    </script>
+</body>
+</html>
